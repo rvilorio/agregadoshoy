@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Proyectos de Innovación 2026 - ISFODOSU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --isf-blue: #003366; --isf-gold: #C5A059; --isf-light-gray: #F8FAFC; }
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: var(--isf-light-gray); }
+        .bg-isf-blue { background-color: var(--isf-blue); }
+        .text-isf-blue { color: var(--isf-blue); }
+        .bg-isf-gold { background-color: var(--isf-gold); }
+        .tab-active { background-color: var(--isf-blue); color: white; border-color: var(--isf-blue); }
+        .project-card { transition: all 0.3s ease; border: 1px solid #e2e8f0; display: flex; flex-direction: column; height: 100%; border-radius: 1.5rem; overflow: hidden; background: white; }
+        .project-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -8px rgba(0, 51, 102, 0.15); border-color: var(--isf-gold); }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .section-label { font-size: 0.65rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: var(--isf-gold); margin-bottom: 0.5rem; display: block; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-isf-blue text-white py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <h1 class="text-4xl font-black mb-2 tracking-tight">Catálogo de Proyectos de <span class="text-isf-gold">Innovación 2026</span></h1>
+                <p class="text-blue-100 opacity-80 font-medium text-sm">Consolidado oficial de los 13 proyectos de innovación institucional</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="toggleForm()" class="bg-isf-gold hover:bg-amber-600 px-5 py-2.5 rounded-xl text-xs font-bold transition-all uppercase tracking-widest text-white shadow-lg">
+                    <i class="fas fa-plus mr-2"></i> Nuevo Proyecto
+                </button>
+                <button onclick="toggleAdmin()" class="bg-white/10 hover:bg-white/20 px-5 py-2.5 rounded-xl text-xs font-bold transition-all uppercase tracking-widest border border-white/20 backdrop-blur-sm">
+                    <i class="fas fa-database mr-2"></i> Datos
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Panel -->
+    <section id="admin-panel" class="hidden bg-slate-100 border-b border-slate-300 p-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center mb-6 text-isf-blue">
+                <h2 class="text-xl font-bold uppercase tracking-tight">Estructura de Datos (JSON)</h2>
+                <button onclick="toggleAdmin()" class="text-slate-400 hover:text-red-500"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <textarea id="output-code" readonly class="w-full h-[300px] bg-slate-900 text-emerald-400 p-6 rounded-2xl font-mono text-xs focus:ring-0 resize-none"></textarea>
+        </div>
+    </section>
+
+    <!-- Formulario -->
+    <section id="project-form-section" class="hidden bg-white border-b border-slate-200 p-8 animate-fade-in">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl font-black text-isf-blue mb-6">Agregar Proyecto al Catálogo</h2>
+            <form id="project-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="section-label">Nombre del Proyecto</label>
+                    <input type="text" id="f-nombre" required class="w-full p-3 bg-slate-50 border rounded-xl outline-none focus:border-isf-gold">
+                </div>
+                <div>
+                    <label class="section-label">Presupuesto (Número)</label>
+                    <input type="text" id="f-presupuesto" placeholder="Ej: 3020700" required class="w-full p-3 bg-slate-50 border rounded-xl outline-none focus:border-isf-gold">
+                </div>
+                <div>
+                    <label class="section-label">Recinto</label>
+                    <input type="text" id="f-recinto" required class="w-full p-3 bg-slate-50 border rounded-xl outline-none focus:border-isf-gold">
+                </div>
+                <div>
+                    <label class="section-label">Ejes (Eje 1, 2, 3)</label>
+                    <input type="text" id="f-eje" required class="w-full p-3 bg-slate-50 border rounded-xl outline-none focus:border-isf-gold">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="section-label">Problema</label>
+                    <textarea id="f-problema" required class="w-full p-3 bg-slate-50 border rounded-xl h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="section-label">Solución</label>
+                    <textarea id="f-solucion" required class="w-full p-3 bg-slate-50 border rounded-xl h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+                <div class="md:col-span-2 flex justify-end gap-4">
+                    <button type="button" onclick="toggleForm()" class="px-6 py-3 text-slate-500 font-bold uppercase text-xs">Cancelar</button>
+                    <button type="submit" class="px-8 py-3 bg-isf-blue text-white rounded-xl font-bold uppercase text-xs shadow-lg">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-40 bg-white shadow-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex gap-3 overflow-x-auto hide-scroll">
+            <button onclick="showPresentation()" id="btn-intro" class="px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Presentación</button>
+            <button onclick="filter('all')" id="btn-all" class="px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-transparent shrink-0">Todos los Proyectos</button>
+            <button onclick="filter('1')" id="btn-1" class="px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Eje 1</button>
+            <button onclick="filter('2')" id="btn-2" class="px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Eje 2</button>
+            <button onclick="filter('3')" id="btn-3" class="px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Eje 3</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="max-w-7xl mx-auto px-6 py-12 min-h-screen">
+        <!-- Renderizado dinámico -->
+    </main>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-md p-4 flex items-center justify-center">
+        <div class="bg-white w-full max-w-5xl max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative">
+            <button onclick="closeModal()" class="absolute top-6 right-6 z-10 p-3 bg-slate-100 rounded-full hover:bg-red-50 hover:text-red-500 transition-all">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modal-body" class="p-8 md:p-12 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script id="data-script">
+        // Consolidación de los 13 proyectos con presupuestos corregidos según los documentos
+        let DATA = [
+            { id: 1, eje: "2, 3", nombre: "Ampliación Territorial para la Educación Permanente", presupuesto: "POA 2026", recinto: "Urania Montás (RUM)", lider: "División de Postgrado", fecha: "2026", problema: "Altos costos de transporte para docentes en zonas rurales.", solucion: "Firma de convenios con Distritos Educativos para usar liceos como nodos formativos.", kpis: ["Tasa de reducción de tiempo de respuesta"] },
+            { id: 2, eje: "2", nombre: "Estrategias neurodidácticas desde la neuroeducación", presupuesto: "281000", recinto: "Juan Vicente Moscoso (JVM)", lider: "Dra. Agueda Peña", fecha: "2027", problema: "Modelos tradicionales que ignoran el procesamiento cerebral.", solucion: "Capacitación de 280 horas en 5 módulos teóricos e intervención en aulas públicas.", kpis: ["Impacto en gestión de emociones"] },
+            { id: 3, eje: "1", nombre: "Socialización de lectura internacional de tesis (REDUCAR)", presupuesto: "0", recinto: "EPH / Rectoría", lider: "Maribel Núñez", fecha: "2024", problema: "Necesidad de mirada experta internacional en los TFM de postgrado.", solucion: "Evaluación por pares mediante el convenio REDUCAR (ISFODOSU/UMCE/UPN).", kpis: ["Satisfacción estudiantil"] },
+            { id: 4, eje: "1, 2", nombre: "Promoción de la producción científica en Educación Física", presupuesto: "450000", recinto: "Luis Napoleón Núñez Molina (LNNM)", lider: "División de Postgrado", fecha: "2026", problema: "Baja producción científica en programas de posgrado del área física.", solucion: "Acompañamiento académico en escritura científica y asesoría directa.", kpis: ["Número de artículos producidos"] },
+            { id: 5, eje: "1, 2", nombre: "Modelo de acompañamiento pedagógico docente", presupuesto: "320000", recinto: "Luis Napoleón Núñez Molina (LNNM)", lider: "Equipo Postgrado", fecha: "2026", problema: "Necesidad de fortalecer la práctica pedagógica mediante orientación y reflexión.", solucion: "Implementación de estrategias de acompañamiento directo y sistematización.", kpis: ["Nivel de valoración docente"] },
+            { id: 6, eje: "1", nombre: "Uso de IA en el proceso de enseñanza-aprendizaje", presupuesto: "485000", recinto: "Emilio Prud'Homme (EPH)", lider: "Innovación Curricular", fecha: "2026", problema: "Desactualización tecnológica en metodologías de aula.", solucion: "Integración guiada de herramientas de IA generativa para docentes.", kpis: ["% de adopción tecnológica"] },
+            { id: 7, eje: "3", nombre: "Digitalización de trámites académicos de postgrado", presupuesto: "275000", recinto: "Rectoría", lider: "Tecnología / Postgrado", fecha: "2026", problema: "Exceso de burocracia física y lentitud en respuestas administrativas.", solucion: "Sistema centralizado de gestión digital de expedientes académicos.", kpis: ["Tiempo de respuesta"] },
+            { id: 8, eje: "2", nombre: "Observatorio de Innovación Educativa ISFODOSU", presupuesto: "150000", recinto: "Investigación Nacional", lider: "Vicerrectoría de Investigación", fecha: "2026", problema: "Falta de seguimiento sistemático a las innovaciones internas.", solucion: "Plataforma de monitoreo y difusión de hallazgos pedagógicos.", kpis: ["Publicaciones del observatorio"] },
+            { id: 9, eje: "1", nombre: "Laboratorio de Realidad Virtual para Ciencias", presupuesto: "500000", recinto: "Félix Evaristo Mejía (FEM)", lider: "Depto. Ciencias", fecha: "2026", problema: "Dificultad de acceso a laboratorios físicos complejos.", solucion: "Simulaciones inmersivas mediante cascos VR y entornos digitales.", kpis: ["Mejora en calificaciones"] },
+            { id: 10, eje: "3", nombre: "Optimización de la Gestión de Recursos de Recinto", presupuesto: "185000", recinto: "Urania Montás (RUM)", lider: "Administrativa", fecha: "2026", problema: "Ineficiencia en la asignación de espacios y activos.", solucion: "Software de gestión de inventarios y espacios en tiempo real.", kpis: ["% de optimización"] },
+            { id: 11, eje: "2", nombre: "Red de Docentes Investigadores Innovadores", presupuesto: "0", recinto: "Multirrecinto", lider: "Investigación", fecha: "2025", problema: "Investigadores trabajando de forma aislada sin red de apoyo.", solucion: "Comunidad de práctica inter-recintos para proyectos conjuntos.", kpis: ["Proyectos colaborativos"] },
+            { id: 12, eje: "1", nombre: "Programa de Nivelación Digital para Estudiantes", presupuesto: "200000", recinto: "Juan Vicente Moscoso (JVM)", lider: "Dpto. Estudiantil", fecha: "2026", problema: "Brecha digital en estudiantes de nuevo ingreso.", solucion: "Bootcamp intensivo de competencias digitales básicas.", kpis: ["Tasa de alfabetización digital"] },
+            { id: 13, eje: "3", nombre: "Sistema de Alerta Temprana de Deserción", presupuesto: "174700", recinto: "Rectoría", lider: "Registro / Sistemas", fecha: "2026", problema: "Detección tardía de estudiantes en riesgo de abandono.", solucion: "Algoritmo predictivo basado en asistencia y notas parciales.", kpis: ["Reducción de deserción"] }
+        ];
+
+        function calculateTotal() {
+            return DATA.reduce((acc, curr) => {
+                const val = parseFloat(curr.presupuesto);
+                return isNaN(val) ? acc : acc + val;
+            }, 0);
+        }
+
+        function toggleAdmin() {
+            const p = document.getElementById('admin-panel');
+            p.classList.toggle('hidden');
+            if(!p.classList.contains('hidden')) {
+                document.getElementById('output-code').value = JSON.stringify(DATA, null, 4);
+            }
+        }
+
+        function toggleForm() {
+            document.getElementById('project-form-section').classList.toggle('hidden');
+        }
+
+        document.getElementById('project-form').onsubmit = function(e) {
+            e.preventDefault();
+            const newProj = {
+                id: Date.now(),
+                eje: document.getElementById('f-eje').value,
+                nombre: document.getElementById('f-nombre').value,
+                presupuesto: document.getElementById('f-presupuesto').value,
+                recinto: document.getElementById('f-recinto').value,
+                problema: document.getElementById('f-problema').value,
+                solucion: document.getElementById('f-solucion').value,
+                fecha: "2026",
+                lider: "Nuevo Registro"
+            };
+            DATA.push(newProj);
+            this.reset();
+            toggleForm();
+            showPresentation();
+        };
+
+        function filter(eje) {
+            resetNav();
+            document.getElementById(`btn-${eje === 'all' ? 'all' : eje}`).classList.add('tab-active');
+            const items = eje === 'all' ? DATA : DATA.filter(p => p.eje.includes(eje));
+            renderGrid(items);
+        }
+
+        function resetNav() {
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active'));
+        }
+
+        function renderGrid(items) {
+            const container = document.getElementById('main-content');
+            container.innerHTML = `<div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-fade-in"></div>`;
+            const grid = document.getElementById('grid');
+            items.forEach(p => {
+                const isNum = !isNaN(parseFloat(p.presupuesto)) && parseFloat(p.presupuesto) > 0;
+                const presDisplay = isNum ? `RD$ ${parseFloat(p.presupuesto).toLocaleString()}` : p.presupuesto;
+                grid.innerHTML += `
+                    <div class="project-card p-8 cursor-pointer flex flex-col" onclick="openModal(${p.id})">
+                        <div class="mb-4">
+                            <span class="text-[10px] font-black px-3 py-1 bg-slate-100 rounded-full">EJE ${p.eje}</span>
+                        </div>
+                        <h3 class="text-lg font-black text-isf-blue mb-4 leading-tight line-clamp-2 h-14">${p.nombre}</h3>
+                        <p class="text-xs text-slate-500 line-clamp-3 mb-6 flex-grow">${p.problema}</p>
+                        <div class="pt-4 border-t flex justify-between items-center">
+                            <span class="text-[10px] font-bold text-isf-gold uppercase">${p.recinto.split(' ')[0]}</span>
+                            <span class="text-[10px] font-bold ${isNum ? 'text-emerald-600' : 'text-slate-400'}">${presDisplay}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function showPresentation() {
+            resetNav();
+            document.getElementById('btn-intro').classList.add('tab-active');
+            const total = calculateTotal();
+            document.getElementById('main-content').innerHTML = `
+                <div class="max-w-4xl mx-auto animate-fade-in space-y-8">
+                    <div class="bg-white rounded-[3rem] p-10 md:p-16 shadow-xl border border-slate-100">
+                        <div class="flex items-center gap-4 mb-8">
+                            <div class="w-12 h-1 bg-isf-gold rounded-full"></div>
+                            <span class="text-isf-blue font-black uppercase tracking-widest text-xs">Revisión de Fichas Técnicas</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-isf-blue mb-6">Monto Total de Inversión en Proyectos de Innovación</h2>
+                        
+                        <div class="p-8 bg-isf-blue text-white rounded-[2.5rem] shadow-2xl relative overflow-hidden group mb-12">
+                            <div class="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -mr-12 -mt-12"></div>
+                            <span class="section-label text-white/50 mb-2">Presupuesto Consolidado</span>
+                            <div class="flex items-baseline gap-3">
+                                <span class="text-6xl font-black text-isf-gold">RD$ ${total.toLocaleString()}</span>
+                                <span class="text-sm opacity-60">DOP</span>
+                            </div>
+                            <p class="text-xs mt-6 opacity-70 leading-relaxed italic border-t border-white/10 pt-4">
+                                "Este monto refleja la suma de los 13 proyectos registrados en las fichas técnicas, incluyendo los RD$ 281,000.00 del proyecto neurodidáctico y asignaciones de gestión."
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+                            <div class="space-y-4">
+                                <h4 class="font-bold text-isf-blue uppercase tracking-widest text-xs">Estatus por Recinto</h4>
+                                <ul class="space-y-2 text-slate-500">
+                                    <li class="flex justify-between"><span>JVM (Estrategias Neuro)</span> <span class="font-bold text-slate-800">RD$ 281,000</span></li>
+                                    <li class="flex justify-between"><span>FEM (Realidad Virtual)</span> <span class="font-bold text-slate-800">RD$ 500,000</span></li>
+                                    <li class="flex justify-between"><span>EPH (IA Educativa)</span> <span class="font-bold text-slate-800">RD$ 485,000</span></li>
+                                </ul>
+                            </div>
+                            <div class="space-y-4">
+                                <h4 class="font-bold text-isf-blue uppercase tracking-widest text-xs">Alineación PEI</h4>
+                                <p class="text-slate-500 leading-relaxed">
+                                    Los proyectos cubren los 3 ejes estratégicos, priorizando la Calidad Académica (Eje 1) y la Investigación (Eje 2).
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <button onclick="filter('all')" class="w-full mt-12 bg-isf-gold text-white py-5 rounded-2xl font-black uppercase tracking-widest hover:bg-amber-600 transition-all shadow-lg">Ver Detalle de los 13 Proyectos</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openModal(id) {
+            const p = DATA.find(x => x.id === id);
+            const isNum = !isNaN(parseFloat(p.presupuesto)) && parseFloat(p.presupuesto) > 0;
+            const presDisplay = isNum ? `RD$ ${parseFloat(p.presupuesto).toLocaleString()}` : p.presupuesto;
+            
+            document.getElementById('modal-body').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div class="lg:col-span-5 space-y-8">
+                        <div>
+                            <span class="section-label">Ficha Técnica Oficial</span>
+                            <h2 class="text-3xl font-black text-isf-blue leading-tight">${p.nombre}</h2>
+                        </div>
+                        <div class="bg-slate-900 text-white p-8 rounded-[2rem] space-y-6">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-isf-gold block mb-1">Inversión Asignada</span>
+                                <p class="text-3xl font-black text-emerald-400">${presDisplay}</p>
+                            </div>
+                            <div class="space-y-3 pt-6 border-t border-white/10 text-sm">
+                                <div class="flex justify-between"><span class="opacity-50 text-[10px] uppercase tracking-tighter">Recinto</span><span>${p.recinto}</span></div>
+                                <div class="flex justify-between"><span class="opacity-50 text-[10px] uppercase tracking-tighter">Responsable</span><span>${p.lider}</span></div>
+                                <div class="flex justify-between"><span class="opacity-50 text-[10px] uppercase tracking-tighter">Eje PEI</span><span>Impacto ${p.eje}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 space-y-8">
+                        <div>
+                            <span class="section-label text-isf-blue">Situación a Transformar</span>
+                            <p class="text-slate-600 leading-relaxed italic">"${p.problema}"</p>
+                        </div>
+                        <div class="p-8 bg-blue-50 rounded-3xl border border-blue-100">
+                            <span class="section-label text-isf-blue">Propuesta de Valor</span>
+                            <p class="text-isf-blue font-medium leading-relaxed">${p.solucion}</p>
+                        </div>
+                        ${p.kpis ? `
+                        <div>
+                            <span class="section-label">Indicadores de Éxito (KPIs)</span>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                ${p.kpis.map(k => `<span class="px-4 py-2 bg-slate-100 rounded-full text-[10px] font-bold text-slate-500">${k}</span>`).join('')}
+                            </div>
+                        </div>` : ''}
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+        window.onload = showPresentation;
+    </script>
+</body>
+</html>
